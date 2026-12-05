@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SPHY | Mute 3D Web Validator: Ready Coordinates + 120 GHZ Qubits</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --void:#03050d; --cyan:#4df0ff; --mag:#ff5cf4; --mint:#6dffc0; --amber:#ffc94d; --rose:#ff7a93; --red:#ff4d6d; --ink:#f2f8ff; --muted:#b4c7df; --dim:#8aa1bf;
+    --glass:rgba(8,16,34,.66); --line:rgba(77,240,255,.34);
+    --disp:'Orbitron','Segoe UI',system-ui,sans-serif; --mono:'JetBrains Mono','Cascadia Mono',ui-monospace,Consolas,monospace; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { font-size:16px; }
+  body { background:var(--void); color:var(--ink); font-family:var(--mono); font-weight:500; font-size:1rem; line-height:1.45; min-height:100vh; overflow-x:hidden; }
+  #bg { position:fixed; inset:0; z-index:0; } #crt { position:fixed; inset:0; pointer-events:none; z-index:50; mix-blend-mode:overlay; background:repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 3px); }
+  .glass { background:var(--glass); backdrop-filter:blur(14px) saturate(1.4); -webkit-backdrop-filter:blur(14px) saturate(1.4); border:1px solid var(--line); border-radius:14px;
+    box-shadow:0 0 40px rgba(77,240,255,.08), inset 0 0 30px rgba(77,240,255,.04); }
+  .app { position:relative; z-index:2; height:100vh; max-width:1900px; margin:0 auto; padding:12px; display:flex; flex-direction:column; gap:12px; }
+
+  .header { padding:14px 20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; border-color:rgba(77,240,255,.5); }
+  .badges { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px; }
+  .badge { font-size:.74rem; font-weight:700; letter-spacing:.06em; padding:4px 11px; border-radius:999px; text-transform:uppercase; border:1px solid; display:inline-flex; align-items:center; gap:7px; }
+  .b-cyan { color:var(--cyan); background:rgba(77,240,255,.14); border-color:rgba(77,240,255,.5); }
+  .b-ok { color:var(--mint); background:rgba(109,255,192,.14); border-color:rgba(109,255,192,.55); } .b-bad { color:#ffb3c1; background:rgba(255,77,109,.2); border-color:rgba(255,77,109,.7); }
+  .b-wait { color:var(--amber); background:rgba(255,201,77,.14); border-color:rgba(255,201,77,.5); }
+  .dot { width:9px; height:9px; border-radius:50%; background:currentColor; box-shadow:0 0 10px currentColor; animation:beat 1.4s ease-in-out infinite; } @keyframes beat { 50% { opacity:.3; transform:scale(.7); } }
+  h1 { font:900 clamp(1.15rem,2vw,1.7rem)/1.15 var(--disp); letter-spacing:.06em; color:transparent; -webkit-background-clip:text; background-clip:text;
+    background-image:linear-gradient(100deg,var(--cyan),#fff 45%,var(--mag) 85%); background-size:200% 100%; animation:sheen 6s linear infinite; filter:drop-shadow(0 0 12px rgba(77,240,255,.5)); }
+  @keyframes sheen { to { background-position:-200% 0; } }
+  .sub { font-size:.9rem; color:var(--muted); margin-top:6px; max-width:900px; } .sub code { color:var(--cyan); background:rgba(77,240,255,.1); padding:1px 6px; border-radius:4px; font-weight:700; }
+
+  .crypto { background:rgba(4,8,18,.85); border:1px solid var(--line); border-radius:12px; padding:12px 14px; min-width:340px; max-width:560px; flex:1 1 360px; }
+  .crypto .hd, .crypto .ft { display:flex; justify-content:space-between; gap:10px; font-size:.82rem; color:var(--muted); font-weight:700; letter-spacing:.04em; } .crypto .hd { margin-bottom:8px; }
+  #frameBadge { color:var(--cyan); font-size:1rem; text-shadow:0 0 12px var(--cyan); }
+  .hashline { display:flex; align-items:center; justify-content:space-between; gap:10px; background:rgba(8,16,34,.9); border:1px solid rgba(109,255,192,.4); border-radius:8px; padding:7px 10px; margin-bottom:8px; }
+  .hashline code { font-size:.82rem; font-weight:700; color:var(--mint); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-shadow:0 0 8px rgba(109,255,192,.4); }
+  .crypto .ft strong { font-size:1rem; }
+
+  .fsz { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--muted); }
+
+  main { flex:1; min-height:0; display:grid; grid-template-columns:370px minmax(0,1fr) 420px; gap:12px; }
+  .col { padding:16px; display:flex; flex-direction:column; gap:14px; overflow-y:auto; min-height:0; }
+  .center { display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+  .sec { display:flex; justify-content:space-between; align-items:center; gap:8px; padding-bottom:9px; border-bottom:1px solid rgba(180,199,223,.22); }
+  .sec b { font:700 .92rem var(--disp); letter-spacing:.09em; text-transform:uppercase; color:var(--cyan); text-shadow:0 0 12px rgba(77,240,255,.4); }
+  .sec span { font-size:.75rem; color:var(--muted); background:rgba(180,199,223,.12); padding:3px 8px; border-radius:6px; font-weight:700; }
+
+  button, label.fbtn { font-family:var(--mono); font-size:.9rem; font-weight:700; border-radius:10px; padding:10px 12px; cursor:pointer; border:1px solid rgba(180,199,223,.4); background:rgba(30,41,59,.8); color:var(--ink); text-align:center; display:block; transition:background .15s, box-shadow .15s, transform .1s; }
+  button:hover, label.fbtn:hover { border-color:var(--cyan); background:rgba(77,240,255,.2); box-shadow:0 0 14px rgba(77,240,255,.4); } button:active { transform:scale(.96); }
+  button.on { background:rgba(77,240,255,.3); border-color:var(--cyan); } button.cy, label.fbtn.cy { background:rgba(77,240,255,.2); border-color:rgba(77,240,255,.65); color:#c8fbff; }
+  button.em { background:rgba(109,255,192,.18); border-color:rgba(109,255,192,.6); color:#b9ffe0; }
+  button:focus-visible, input:focus-visible, label.fbtn:focus-within { outline:2px solid var(--mag); outline-offset:2px; }
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .slc { background:rgba(5,9,20,.8); border:1px solid rgba(180,199,223,.25); border-radius:10px; padding:10px 12px; }
+  .slt { display:flex; justify-content:space-between; font-size:.9rem; margin-bottom:8px; color:var(--ink); font-weight:700; } .slv { color:var(--cyan); font-weight:700; }
+  input[type=range] { width:100%; accent-color:#4df0ff; cursor:pointer; }
+  #tl { width:100%; height:34px; display:block; border-radius:6px; background:rgba(2,4,10,.7); border:1px solid rgba(77,240,255,.25); margin-top:8px; }
+  .fb { font-size:.88rem; color:var(--amber); min-height:1.3rem; font-weight:700; }
+
+  .vp { position:relative; flex:1; min-height:300px; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#020409; }
+  #webglMount { position:absolute; inset:0; } #webglMount canvas { display:block; }
+  .hudtl { position:absolute; top:12px; left:12px; pointer-events:none; background:rgba(3,6,14,.82); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:.82rem; line-height:1.6; font-weight:700; color:#e3eefb; backdrop-filter:blur(8px); max-width:min(560px,70%); }
+  .hudbr { position:absolute; bottom:12px; right:12px; pointer-events:none; background:rgba(3,6,14,.82); border:1px solid rgba(180,199,223,.3); border-radius:8px; padding:6px 11px; font-size:.78rem; color:var(--muted); font-weight:700; }
+  #flipTag { position:absolute; top:12px; right:12px; pointer-events:none; font:700 .95rem var(--disp); letter-spacing:.1em; color:var(--rose); text-shadow:0 0 18px var(--rose); padding:8px 14px; border:1px solid var(--rose); border-radius:10px; background:rgba(40,6,14,.7); opacity:0; }
+  #flipTag.pop { animation:flip 1s ease-out; } @keyframes flip { 0% { opacity:1; scale:1.25; } 100% { opacity:0; scale:1; } }
+  .scopeCard { padding:14px 16px; display:flex; flex-direction:column; gap:10px; flex:0 0 auto; }
+  .lgd { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:.85rem; font-weight:700; } .lgd span { display:inline-flex; align-items:center; gap:7px; } .lgd i { width:20px; height:4px; border-radius:2px; display:inline-block; }
+  .scope { position:relative; height:190px; border-radius:10px; overflow:hidden; border:1px solid rgba(180,199,223,.3); background:#03050b; } .scope canvas { width:100%; height:100%; display:block; }
+
+  .t2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tc { background:rgba(5,9,20,.85); border:1px solid rgba(180,199,223,.25); border-radius:10px; padding:11px 12px; display:flex; flex-direction:column; gap:5px; min-width:0; }
+  .tl { font-size:.78rem; color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:.04em; }
+  .tv { font-size:1.4rem; font-weight:700; color:#fff; text-shadow:0 0 14px currentColor; overflow-wrap:anywhere; line-height:1.2; } .tv.sm { font-size:1.05rem; }
+  .ts { font-size:1rem; font-weight:700; color:#9fe6ff; background:rgba(8,16,34,.9); padding:7px 9px; border-radius:6px; overflow-x:auto; white-space:nowrap; }
+  .hb { font-size:.82rem; font-weight:700; line-height:1.5; word-break:break-all; color:#8dffd0; background:rgba(3,7,15,.95); border:1px solid rgba(109,255,192,.4); border-radius:8px; padding:9px 11px; text-shadow:0 0 8px rgba(109,255,192,.3); }
+
+  #boot { position:fixed; inset:0; z-index:60; background:var(--void); display:grid; place-content:center; text-align:center; transition:opacity .8s, visibility .8s; } #boot.off { opacity:0; visibility:hidden; }
+  #boot h3 { font:900 1.7rem var(--disp); letter-spacing:.24em; margin-bottom:14px; color:var(--cyan); text-shadow:0 0 24px var(--cyan); } #boot p { color:var(--muted); font-size:.95rem; margin-bottom:16px; }
+  #boot .ld { width:300px; height:3px; background:rgba(255,255,255,.12); margin:0 auto; overflow:hidden; } #boot .ld u { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--cyan),var(--mag)); animation:load 1.3s ease-out forwards; } @keyframes load { to { width:100%; } }
+  #drop { position:fixed; inset:0; z-index:70; display:none; place-content:center; background:rgba(3,5,13,.85); font:700 1.4rem var(--disp); letter-spacing:.14em; color:var(--cyan); border:3px dashed var(--cyan); margin:14px; border-radius:20px; } #drop.on { display:grid; }
+
+  @media (max-width:1300px) { body { overflow-y:auto; } .app { height:auto; } main { grid-template-columns:1fr; } .col { overflow:visible; } .vp { min-height:62vh; } }
+  @media (prefers-reduced-motion:reduce) { h1, .dot, #flipTag.pop { animation:none; } }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+</head>
+<body>
+<canvas id="bg"></canvas><div id="crt"></div>
+<div id="boot"><div><h3>SPHY VALIDATOR</h3><p>Preparing SHA-512 audit and 3D scene...</p><div class="ld"><u></u></div></div></div>
+<div id="drop">DROP CSV HERE</div>
+
+<div class="app">
+  <header class="glass header">
+    <div>
+      <div class="badges">
+        <span class="badge b-cyan">MUTE 3D PLAYER/AUDITOR • ZERO FORMULAS IN JS</span>
+        <span class="badge b-cyan">DETERMINISTIC REGIME • NON-STATISTICAL</span>
+        <span class="badge b-wait" id="auditBadge"><span class="dot"></span><span id="auditText">AWAITING CSV</span></span>
+      </div>
+      <h1>SPHY — Mute 3D Web Validator: Ready Coordinates &amp; 120 GHZ Qubits</h1>
+      <p class="sub">Replays pre-recorded coordinates and metrics from the engine in <code>dataset_sphy_silicon_ghz120.csv</code>; the browser generates no statistical noise. The <code>SHA-512</code> chain is validated without modifying the data.</p>
+    </div>
+    <div class="crypto">
+      <div class="hd"><span>CHAINED SHA-512 AUDIT</span><span id="frameBadge">FRAME #000000</span></div>
+      <div class="hashline"><code id="headerHashShort">awaiting_dataset_csv...</code><button type="button" id="copyHashBtn" style="padding:5px 12px;font-size:.8rem">Copy</button></div>
+      <div class="ft"><span>t = <strong id="timeLabel" style="color:#fff">0.000 s</strong></span><span>RDTSC: <strong id="rdtscLabel" style="color:#7fdcff">0</strong></span><span>FRAMES: <strong id="totalFramesLabel" style="color:var(--mint)">0</strong></span></div>
+    </div>
+  </header>
+
+  <main>
+    <aside class="glass col">
+      <div class="sec"><b>01 // CSV Dataset &amp; Playback</b><span>MUTE MODE</span></div>
+      <label class="fbtn cy" for="csvFileInput">📂 Load CSV (or drag &amp; drop)</label>
+      <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none" />
+      <div class="g2"><button type="button" id="playPauseBtn" class="cy">❚❚ PAUSE</button><button type="button" id="rewindBtn">⏮ START</button></div>
+      <div class="g2"><button type="button" id="speedBtn">Speed: 1×</button><button type="button" id="flipBtn">Next bit-flip</button></div>
+      <div class="slc">
+        <div class="slt"><span>Timeline (Frame)</span><span class="slv" id="valFrameSlider">0 / 0</span></div>
+        <input type="range" id="sliderFrame" min="0" max="0" step="1" value="0" />
+        <canvas id="tl" aria-label="Bit-flip and chain failure markers on the timeline"></canvas>
+      </div>
+      <div class="slc">
+        <div class="slt"><span>Geometric Z Scale</span><span class="slv" id="valZScale">1.00×</span></div>
+        <input type="range" id="sliderZScale" min="0.2" max="2.5" step="0.1" value="1.0" />
+      </div>
+      <div class="g3"><button type="button" id="vIso">Isometric</button><button type="button" id="vFront">Front</button><button type="button" id="vTop">Top</button></div>
+      <div class="g2"><button type="button" id="bloomBtn" class="on">Bloom</button><button type="button" id="orbitBtn" class="on">Orbit</button></div>
+      <div class="g2"><button type="button" id="fsBtn">Fullscreen</button><div class="fsz"><button type="button" id="fMinus" style="padding:8px 12px">A−</button><button type="button" id="fPlus" style="padding:8px 12px">A+</button></div></div>
+      <button type="button" id="exportReportBtn" class="em">Export Audit (.JSON)</button>
+      <div class="fb" id="feedbackLine"></div>
+      <div style="font-size:.78rem;color:var(--dim);line-height:1.6">Space pause · ← → step · ↑ ↓ speed · N bit-flip · B bloom · R orbit · E export · C copy hash · +/− font</div>
+    </aside>
+
+    <section class="center">
+      <div class="vp glass" id="mainViewportContainer">
+        <div id="webglMount"></div>
+        <div class="hudtl">
+          <div>REGIME: <span style="color:var(--cyan)">DETERMINISTIC / NON-STATISTICAL</span></div>
+          <div>DATA: <span style="color:var(--mint)">PRE-RECORDED COORDINATES FROM ENGINE</span></div>
+          <div>STATISTICAL NOISE IN BROWSER: <span style="color:var(--amber)">NO</span></div>
+          <div>CAMERA: <span style="color:#ffe08a">Drag to orbit • Scroll to zoom</span></div>
+        </div>
+        <div id="flipTag">BIT-FLIP</div>
+        <div class="hudbr">Wave (32 pts) + Vectors (16) + 32 Silicon + 120 GHZ</div>
+      </div>
+      <div class="glass scopeCard">
+        <div class="sec"><b>02 // Oscilloscope of Recorded Values</b><span>last 200 frames</span></div>
+        <div class="lgd">
+          <span style="color:var(--cyan)"><i style="background:var(--cyan)"></i>bit_pos <b id="sc_bp">-</b></span>
+          <span style="color:var(--amber)"><i style="background:var(--amber)"></i>ghz_parity <b id="sc_gp">-</b></span>
+          <span style="color:var(--mint)"><i style="background:var(--mint)"></i>chsh_S <b id="sc_cs">-</b></span>
+          <span style="color:var(--rose)"><i style="background:var(--rose)"></i>│ change in bit-flips</span>
+        </div>
+        <div class="scope" id="scopeContainer"><canvas id="scopeCanvas"></canvas></div>
+      </div>
+    </section>
+
+    <aside class="glass col">
+      <div class="sec"><b>03 // Audited Telemetry</b><span>120-GHZ</span></div>
+      <div class="t2">
+        <div class="tc"><span class="tl">GHZ-120 Fidelity</span><span class="tv" id="teleGhzFid" style="color:var(--cyan)">0.000000</span></div>
+        <div class="tc"><span class="tl">GHZ-120 Parity</span><span class="tv" id="teleGhzPar" style="color:var(--amber)">0.000000</span></div>
+      </div>
+      <div class="t2">
+        <div class="tc"><span class="tl">Bit State</span><span class="tv" id="teleBitState" style="color:var(--cyan)">BIT 0</span></div>
+        <div class="tc"><span class="tl">Bit-Flips</span><span class="tv" id="teleBitFlips" style="color:var(--rose)">0</span></div>
+      </div>
+      <div class="t2">
+        <div class="tc"><span class="tl">Temperature (temp_K)</span><span class="tv" id="teleTemp">0.00 K</span></div>
+        <div class="tc"><span class="tl">Bit Position (bit_pos)</span><span class="tv" id="teleBitPos">0.00000</span></div>
+      </div>
+      <div class="t2">
+        <div class="tc"><span class="tl">Landauer Limit</span><span class="tv sm" id="teleLandauerLimit">0 J</span></div>
+        <div class="tc"><span class="tl">Landauer Dissipation</span><span class="tv sm" id="teleLandauerDiss">0 J</span></div>
+      </div>
+      <div class="tc"><span class="tl">Bell CHSH S</span><div class="ts" id="teleBell">S = 2.8284 | E = -0.7071</div></div>
+      <div class="tc"><span class="tl">Frame SHA-512 Hash <span id="validTag"></span></span><div class="hb" id="teleFullHash">awaiting_dataset_csv...</div></div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const TWO_PI = Math.PI * 2.0, NUM_GHZ = 120, SI_NODES = 32, RENDER_PTS = 128, VEC_PTS = 16, HN = 30;
+  const SPEEDS = [0.5, 1, 2, 5, 10];
+  const state = { rows: [], idx: 0, playing: true, zScale: 1.0, speedI: 1, bloom: true, chainValid: true, firstBroken: null, fileName: "dataset_sphy_silicon_ghz120.csv", flips: [] };
+  const $ = (i) => document.getElementById(i);
+  const dom = {};
+  ["csvFileInput", "playPauseBtn", "rewindBtn", "sliderFrame", "sliderZScale", "valFrameSlider", "valZScale", "exportReportBtn", "feedbackLine", "copyHashBtn", "auditBadge", "auditText",
+    "frameBadge", "headerHashShort", "timeLabel", "rdtscLabel", "totalFramesLabel", "mainViewportContainer", "webglMount", "scopeContainer", "scopeCanvas", "teleGhzFid", "teleGhzPar",
+    "teleBitState", "teleBitFlips", "teleTemp", "teleBitPos", "teleLandauerLimit", "teleLandauerDiss", "teleBell", "teleFullHash", "speedBtn", "flipBtn", "bloomBtn", "orbitBtn", "fsBtn",
+    "fMinus", "fPlus", "vIso", "vFront", "vTop", "tl", "flipTag", "validTag", "sc_bp", "sc_gp", "sc_cs"].forEach((k) => { dom[k] = $(k); });
+  const scopeCtx = dom.scopeCanvas.getContext("2d"), tlCtx = dom.tl.getContext("2d");
+
+  function sha512Hex(str) {
+        const K = [
+          0x428a2f98d728ae22n, 0x7137449123ef65cdn, 0xb5c0fbcfec4d3b2fn, 0xe9b5dba58189dbbcn,
+          0x3956c25bf348b538n, 0x59f111f1b605d019n, 0x923f82a4af194f9bn, 0xab1c5ed5da6d8118n,
+          0xd807aa98a3030242n, 0x12835b0145706fben, 0x243185be4ee4b28cn, 0x550c7dc3d5ffb4e2n,
+          0x72be5d74f27b896fn, 0x80deb1fe3b1696b1n, 0x9bdc06a725c71235n, 0xc19bf174cf692694n,
+          0xe49b69c19ef14ad2n, 0xefbe4786384f25e3n, 0x0fc19dc68b8cd5b5n, 0x240ca1cc77ac9c65n,
+          0x2de92c6f592b0275n, 0x4a7484aa6ea6e483n, 0x5cb0a9dcbd41fbd4n, 0x76f988da831153b5n,
+          0x983e5152ee66dfabn, 0xa831c66d2db43210n, 0xb00327c898fb213fn, 0xbf597fc7beef0ee4n,
+          0xc6e00bf33da88fc2n, 0xd5a79147930aa725n, 0x06ca6351e003826fn, 0x142929670a0e6e70n,
+          0x27b70a8546d22ffcn, 0x2e1b21385c26c926n, 0x4d2c6dfc5ac42aedn, 0x53380d139d95b3dfn,
+          0x650a73548baf63den, 0x766a0abb3c77b2a8n, 0x81c2c92e47edaee6n, 0x92722c851482353bn,
+          0xa2bfe8a14cf10364n, 0xa81a664bbc423001n, 0xc24b8b70d0f89791n, 0xc76c51a30654be30n,
+          0xd192e819d6ef5218n, 0xd69906245565a910n, 0xf40e35855771202an, 0x106aa07032bbd1b8n,
+          0x19a4c116b8d2d0c8n, 0x1e376c085141ab53n, 0x2748774cdf8eeb99n, 0x34b0bcb5e19b48a8n,
+          0x391c0cb3c5c95a63n, 0x4ed8aa4ae3418acbn, 0x5b9cca4f7763e373n, 0x682e6ff3d6b2b8a3n,
+          0x748f82ee5defb2fcn, 0x78a5636f43172f60n, 0x84c87814a1f0ab72n, 0x8cc702081a6439ecn,
+          0x90befffa23631e28n, 0xa4506cebde82bde9n, 0xbef9a3f7b2c67915n, 0xc67178f2e372532bn,
+          0xca273eceea26619cn, 0xd186b8c721c0c207n, 0xeada7dd6cde0eb1en, 0xf57d4f7fee6ed178n,
+          0x06f067aa72176fban, 0x0a637dc5a2c898a6n, 0x113f9804bef90daen, 0x1b710b35131c471bn,
+          0x28db77f523047d84n, 0x32caab7b40c72493n, 0x3c9ebe0a15c9bebcn, 0x431d67c49c100d4cn,
+          0x4cc5d4becb3e42b6n, 0x597f299cfc657e2an, 0x5fcb6fab3ad6faecn, 0x6c44198c4a475817n
+        ];
+        let H = [
+          0x6a09e667f3bcc908n, 0xbb67ae8584caa73bn, 0x3c6ef372fe94f82bn, 0xa54ff53a5f1d36f1n,
+          0x510e527fade682d1n, 0x9b05688c2b3e6c1fn, 0x1f83d9abfb41bd6bn, 0x5be0cd19137e2179n
+        ];
+        const utf8 = new TextEncoder().encode(str);
+        const bitLen = BigInt(utf8.length) * 8n;
+        const padLen = ((112 - ((utf8.length + 1) % 128)) + 128) % 128;
+        const msg = new Uint8Array(utf8.length + 1 + padLen + 16);
+        msg.set(utf8);
+        msg[utf8.length] = 0x80;
+        new DataView(msg.buffer).setBigUint64(msg.length - 8, bitLen, false);
+        const rotr = (x, n) => ((x >> n) | (x << (64n - n))) & 0xffffffffffffffffn;
+        const W = new Array(80);
+        for (let off = 0; off < msg.length; off += 128) {
+          for (let t = 0; t < 16; t++) W[t] = new DataView(msg.buffer).getBigUint64(off + t * 8, false);
+          for (let t = 16; t < 80; t++) {
+            const s0 = rotr(W[t - 15], 1n) ^ rotr(W[t - 15], 8n) ^ (W[t - 15] >> 7n);
+            const s1 = rotr(W[t - 2], 19n) ^ rotr(W[t - 2], 61n) ^ (W[t - 2] >> 6n);
+            W[t] = (W[t - 16] + s0 + W[t - 7] + s1) & 0xffffffffffffffffn;
+          }
+          let [a, b, c, d, e, f, g, h] = H;
+          for (let t = 0; t < 80; t++) {
+            const S1 = rotr(e, 14n) ^ rotr(e, 18n) ^ rotr(e, 41n);
+            const ch = (e & f) ^ ((~e & 0xffffffffffffffffn) & g);
+            const temp1 = (h + S1 + ch + K[t] + W[t]) & 0xffffffffffffffffn;
+            const S0 = rotr(a, 28n) ^ rotr(a, 34n) ^ rotr(a, 39n);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const temp2 = (S0 + maj) & 0xffffffffffffffffn;
+            h = g; g = f; f = e;
+            e = (d + temp1) & 0xffffffffffffffffn;
+            d = c; c = b; b = a;
+            a = (temp1 + temp2) & 0xffffffffffffffffn;
+          }
+          H = [
+            (H[0] + a) & 0xffffffffffffffffn, (H[1] + b) & 0xffffffffffffffffn,
+            (H[2] + c) & 0xffffffffffffffffn, (H[3] + d) & 0xffffffffffffffffn,
+            (H[4] + e) & 0xffffffffffffffffn, (H[5] + f) & 0xffffffffffffffffn,
+            (H[6] + g) & 0xffffffffffffffffn, (H[7] + h) & 0xffffffffffffffffn
+          ];
+        }
+        return H.map((x) => x.toString(16).padStart(16, "0")).join("");
+      }
+
+
+  function parseListNum(s) { return (s || "").split(";").map(Number).filter((v) => !Number.isNaN(v)); }
+  function parseVec16(s) { return (s || "").split(";").map((item) => item.split(":").map(Number)).filter((arr) => arr.length === 6); }
+
+  function parseAndAuditCsv(csvText, fileName) {
+    const lines = csvText.replace(/\r/g, "").trim().split("\n");
+    if (lines.length < 2) return;
+    const headers = lines[0].split(",").map((h) => h.trim());
+    const iOf = (k) => headers.indexOf(k);
+    let expectedPrev = "0".repeat(128), chainValid = true, firstBroken = null;
+    const parsed = [];
+    for (let i = 1; i < lines.length; i++) {
+      const rawLine = lines[i];
+      if (!rawLine.trim()) continue;
+      const c = rawLine.split(",");
+      if (c.length < 22) continue;
+      const g = (k) => (c[iOf(k)] || "0").trim();
+      const frame = parseInt(g("frame"), 10), sCycles = g("rdtsc_cycles"), rdtsc = Number(sCycles), sTime = g("time_s"), sTemp = g("temp_K"), sBitPos = g("bit_pos"),
+        sBitState = g("bit_state"), sBitFlips = g("bit_flips"), sChsh = g("chsh_S"), sGhzFid = g("ghz_fidelity"), sGhzPar = g("ghz_parity");
+      const prev_sha512 = (c[iOf("prev_sha512")] || "").trim().toLowerCase(), sha512 = (c[iOf("sha512")] || "").trim().toLowerCase();
+      const payload = `${prev_sha512}|${frame}|${sCycles}|${sTime}|${sTemp}|${sBitPos}|${sBitState}|${sBitFlips}|${sChsh}|${sGhzFid}|${sGhzPar}`;
+      const ok = (prev_sha512 === expectedPrev) && (sha512Hex(payload) === sha512);
+      if (!ok && chainValid) { chainValid = false; firstBroken = frame; }
+      expectedPrev = sha512;
+      parsed.push({
+        frame, rdtsc, time_s: parseFloat(sTime), temp_K: parseFloat(sTemp), bit_pos: parseFloat(sBitPos), bit_state: parseInt(sBitState, 10), bit_flips: parseInt(sBitFlips, 10),
+        landauer_limit_J: parseFloat(g("landauer_limit_J")), landauer_diss_J: parseFloat(g("landauer_diss_J")), chsh_S: parseFloat(sChsh), bell_E: parseFloat(g("bell_E")),
+        ghz_fid: parseFloat(sGhzFid), ghz_par: parseFloat(sGhzPar), ghz_phases: parseListNum(c[iOf("ghz_phases_120")]), wy: parseListNum(c[iOf("wave_y_32")]),
+        wp: parseListNum(c[iOf("wave_p_32")]), wz: parseListNum(c[iOf("wave_z_32")]), vec16: parseVec16(c[iOf("vec_3d_16")]), sha512, valid: ok
+      });
+    }
+    state.rows = parsed; state.idx = 0; state.chainValid = chainValid; state.firstBroken = firstBroken; state.fileName = fileName;
+    state.flips = []; for (let i = 1; i < parsed.length; i++) if (parsed[i].bit_flips !== parsed[i - 1].bit_flips) state.flips.push(i);
+    dom.sliderFrame.max = Math.max(0, parsed.length - 1); dom.sliderFrame.value = "0"; dom.totalFramesLabel.textContent = String(parsed.length);
+    if (chainValid) {
+      dom.auditBadge.className = "badge b-ok"; dom.auditText.textContent = `SHA-512 VALID (${parsed.length} FRAMES)`; dom.feedbackLine.textContent = `Valid chain in ${fileName}.`;
+    } else {
+      dom.auditBadge.className = "badge b-bad"; dom.auditText.textContent = `SHA-512 BREAK AT FRAME #${firstBroken}`; dom.feedbackLine.textContent = `Failure at frame #${firstBroken}.`;
+    }
+    geomKey = ""; scopeKey = ""; lastShown = -1; drawTimeline(); updateTelemetry();
+  }
+
+  function lerpArray(arr, u) {
+    if (!arr || arr.length === 0) return 0;
+    if (arr.length === 1) return arr[0];
+    const pos = u * (arr.length - 1), i0 = Math.min(arr.length - 2, Math.max(0, Math.floor(pos))), frac = pos - i0;
+    return arr[i0] + (arr[i0 + 1] - arr[i0]) * frac;
+  }
+
+  /* ---------- 2D background ---------- */
+  const bg = $("bg"), bx = bg.getContext("2d"); let bgp = [];
+  function bgResize() { bg.width = innerWidth; bg.height = innerHeight; bgp = Array.from({ length: Math.min(90, innerWidth / 16 | 0) }, () => ({ x: Math.random() * bg.width, y: Math.random() * bg.height, vx: (Math.random() - .5) * .22, vy: (Math.random() - .5) * .22, s: Math.random() * 1.5 + .4 })); }
+  bgResize();
+  function bgFrame() {
+    const g = bx.createRadialGradient(bg.width * .5, bg.height * .3, 0, bg.width * .5, bg.height * .3, bg.width * .85); g.addColorStop(0, "#0b1634"); g.addColorStop(1, "#03050d");
+    bx.fillStyle = g; bx.fillRect(0, 0, bg.width, bg.height);
+    for (const p of bgp) { p.x = (p.x + p.vx + bg.width) % bg.width; p.y = (p.y + p.vy + bg.height) % bg.height; bx.fillStyle = "rgba(130,205,255,.5)"; bx.fillRect(p.x, p.y, p.s, p.s); }
+  }
+
+  /* ---------- Three.js ---------- */
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020409);
+  const camera = new THREE.PerspectiveCamera(48, 2, 0.1, 1200);
+  const START = new THREE.Vector3(0, 24, 52), ISO = new THREE.Vector3(0, 7.2, 22); camera.position.copy(START);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setClearColor(0x020409, 1); dom.webglMount.appendChild(renderer.domElement);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  Object.assign(controls, { enableDamping: true, dampingFactor: 0.05, autoRotate: true, autoRotateSpeed: 0.5, maxDistance: 90, minDistance: 6 }); controls.target.set(0, 1.0, 0);
+  let composer = null;
+  if (THREE.EffectComposer && THREE.UnrealBloomPass) { composer = new THREE.EffectComposer(renderer); composer.addPass(new THREE.RenderPass(scene, camera)); composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(512, 512), 0.9, 0.6, 0.08)); }
+  else dom.bloomBtn.style.display = "none";
+
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uT: { value: 0 } },
+    vertexShader: "varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: "varying vec3 vD; uniform float uT; float h3(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); } " +
+      "float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y), mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y), f.z); } " +
+      "void main(){ vec3 d = normalize(vD); float a = n3(d*2.5 + uT*.01), b = n3(d*5. - uT*.015); gl_FragColor = vec4(vec3(.012,.02,.05) + vec3(0.,.1,.24)*pow(a,3.)*1.5 + vec3(.22,0.,.3)*pow(b,3.)*1.1, 1.); }" }));
+  scene.add(sky);
+  const sg = new THREE.BufferGeometry(), sp = new Float32Array(1800 * 3);
+  for (let i = 0; i < 1800; i++) { const u = Math.random() * 2 - 1, p = Math.random() * TWO_PI, s = Math.sqrt(1 - u * u), r = 250 + Math.random() * 200; sp.set([r * s * Math.cos(p), r * u, r * s * Math.sin(p)], i * 3); }
+  sg.setAttribute("position", new THREE.BufferAttribute(sp, 3));
+  scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xbfe0ff, size: 1.3, sizeAttenuation: false, transparent: true, opacity: .8 })));
+
+  const gp = [], gc = [];
+  for (let k = -13; k <= 13; k++) { const f = 1 - Math.abs(k) / 15; for (const [a, b, c, d] of [[k, -13, k, 13], [-13, k, 13, k]]) { gp.push(a, -3.4, b, c, -3.4, d); for (let q = 0; q < 2; q++) gc.push(.05 * f, .32 * f, .6 * f); } }
+  const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(gp, 3)); gg.setAttribute("color", new THREE.Float32BufferAttribute(gc, 3));
+  scene.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+
+  const ptMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uS: { value: 600 } },
+    vertexShader: "attribute vec3 color; attribute float aS; uniform float uS; varying vec3 vC; void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = max(1.5, aS * uS / -mv.z); gl_Position = projectionMatrix * mv; }",
+    fragmentShader: "varying vec3 vC; void main(){ float r = length(gl_PointCoord - .5) * 2.; if (r > 1.) discard; float g = pow(1. - r, 2.); gl_FragColor = vec4(vC * (.6 + g * 1.4), g); }" });
+  function makePts(n, size, rgb) {
+    const g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), sz = new Float32Array(n).fill(size);
+    for (let i = 0; i < n; i++) col.set(rgb || [1, 1, 1], i * 3);
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute("color", new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute("aS", new THREE.BufferAttribute(sz, 1).setUsage(THREE.DynamicDrawUsage));
+    const m = new THREE.Points(g, ptMat); m.frustumCulled = false; scene.add(m); return { g, pos, col, sz };
+  }
+  function makeLine(n, color, type) {
+    const pos = new Float32Array(n * 3), g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+    const mat = new THREE.LineBasicMaterial({ color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), m = type === "seg" ? new THREE.LineSegments(g, mat) : new THREE.Line(g, mat);
+    m.frustumCulled = false; scene.add(m); return { pos, g, mat };
+  }
+  const waveL = makeLine(RENDER_PTS, 0x4df0ff), phaseL = makeLine(RENDER_PTS, 0x6dffc0), vecL = makeLine(VEC_PTS * 2, 0xffc94d, "seg"), siL = makeLine(SI_NODES, 0x38bdf8), ringL = makeLine(NUM_GHZ + 1, 0x4df0ff);
+  ringL.mat.opacity = 0.25;
+  const waveP = makePts(RENDER_PTS, 0.24, [.3, .94, 1]), phaseP = makePts(RENDER_PTS, 0.2, [.43, 1, .75]), vecP = makePts(VEC_PTS, 0.4, [1, .79, .3]), siP = makePts(SI_NODES, 0.45, [.22, .74, .97]), ghzP = makePts(NUM_GHZ, 0.36);
+  const hPos = new Float32Array(HN * (RENDER_PTS - 1) * 6), hCol = new Float32Array(HN * (RENDER_PTS - 1) * 6), hG = new THREE.BufferGeometry();
+  hG.setAttribute("position", new THREE.BufferAttribute(hPos, 3).setUsage(THREE.DynamicDrawUsage)); hG.setAttribute("color", new THREE.BufferAttribute(hCol, 3).setUsage(THREE.DynamicDrawUsage));
+  const hist = new THREE.LineSegments(hG, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); hist.frustumCulled = false; scene.add(hist);
+  const coreW = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 1), new THREE.MeshBasicMaterial({ color: 0x4df0ff, wireframe: true, transparent: true, opacity: .7, blending: THREE.AdditiveBlending })); coreW.position.y = 2.6; scene.add(coreW);
+  const coreP = makePts(1, 9, [.3, .94, 1]); coreP.pos.set([0, 2.6, 0], 0); coreP.g.attributes.position.needsUpdate = true;
+  const shocks = [];
+  function spawnShock() {
+    const m = new THREE.Mesh(new THREE.TorusGeometry(8, 0.07, 6, 120), new THREE.MeshBasicMaterial({ color: 0xff7a93, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    m.rotation.x = Math.PI / 2; m.position.y = 2.6; scene.add(m); shocks.push({ m, t0: performance.now() / 1000 });
+    dom.flipTag.classList.remove("pop"); void dom.flipTag.offsetWidth; dom.flipTag.classList.add("pop");
+  }
+  const hsl = new THREE.Color();
+
+  let geomKey = "", scopeKey = "", lastShown = -1;
+  function renderGeometryFromRow(r) {
+    for (let i = 0; i < RENDER_PTS; i++) {
+      const u = i / (RENDER_PTS - 1), x = -11.0 + u * 22.0, y = lerpArray(r.wy, u), p = lerpArray(r.wp, u), z = lerpArray(r.wz, u) * state.zScale;
+      waveL.pos.set([x, y, z], i * 3); waveP.pos.set([x, y, z], i * 3); phaseL.pos.set([x, p, -z * 0.5], i * 3); phaseP.pos.set([x, p, -z * 0.5], i * 3);
+    }
+    waveL.g.attributes.position.needsUpdate = true; waveP.g.attributes.position.needsUpdate = true; phaseL.g.attributes.position.needsUpdate = true; phaseP.g.attributes.position.needsUpdate = true;
+    for (let v = 0; v < VEC_PTS; v++) {
+      const s = r.vec16[v] || [0, 0, 0, 0, 0, 0];
+      vecL.pos.set([s[0], s[1], s[2] * state.zScale, s[3], s[4], s[5] * state.zScale], v * 6); vecP.pos.set([s[3], s[4], s[5] * state.zScale], v * 3);
+    }
+    vecL.g.attributes.position.needsUpdate = true; vecP.g.attributes.position.needsUpdate = true;
+    for (let n = 0; n < SI_NODES; n++) { const ySi = lerpArray(r.wy, n / (SI_NODES - 1)) * 0.15 - 2.5, p = [-11 + (n / (SI_NODES - 1)) * 22, ySi, 1.5]; siP.pos.set(p, n * 3); siL.pos.set(p, n * 3); }
+    siP.g.attributes.position.needsUpdate = true; siL.g.attributes.position.needsUpdate = true;
+    for (let q = 0; q <= NUM_GHZ; q++) {
+      const k = q % NUM_GHZ, ang = (k / NUM_GHZ) * TWO_PI, rad = 8.0 + 0.35 * lerpArray(r.wy, k / NUM_GHZ), ph = r.ghz_phases[k] || 0;
+      const pt = [Math.cos(ang) * rad, 2.6 + ph * 0.08, Math.sin(ang) * rad]; ringL.pos.set(pt, q * 3);
+      if (q < NUM_GHZ) { ghzP.pos.set(pt, q * 3); hsl.setHSL((((ph % TWO_PI) + TWO_PI) % TWO_PI) / TWO_PI, 0.95, 0.62); ghzP.col.set([hsl.r, hsl.g, hsl.b], q * 3); }
+    }
+    ghzP.g.attributes.position.needsUpdate = true; ghzP.g.attributes.color.needsUpdate = true; ringL.g.attributes.position.needsUpdate = true; siL.g.attributes.position.needsUpdate = true;
+    const bc = r.bit_state ? [1, .36, .96] : [.3, .94, 1]; coreW.material.color.setRGB(bc[0], bc[1], bc[2]); coreP.col.set(bc, 0); coreP.g.attributes.color.needsUpdate = true;
+    /* trail: previously recorded frames */
+    let v = 0;
+    for (let k = 1; k < HN; k++) {
+      const j = state.idx - k; if (j < 0) break; const rr = state.rows[j], f = Math.pow(1 - k / HN, 1.8) * 0.5;
+      for (let i = 0; i < RENDER_PTS - 1; i++) for (let e = 0; e < 2; e++) {
+        const u = (i + e) / (RENDER_PTS - 1); hPos[v] = -11 + u * 22; hPos[v + 1] = lerpArray(rr.wy, u); hPos[v + 2] = lerpArray(rr.wz, u) * state.zScale - k * 0.45;
+        hCol[v] = 0.3 * f; hCol[v + 1] = 0.94 * f; hCol[v + 2] = f; v += 3;
+      }
+    }
+    hG.setDrawRange(0, v / 3); hG.attributes.position.needsUpdate = true; hG.attributes.color.needsUpdate = true;
+  }
+
+  /* ---------- oscilloscope and timeline ---------- */
+  function renderScope() {
+    const rect = dom.scopeContainer.getBoundingClientRect(), w = rect.width, h = rect.height;
+    scopeCtx.fillStyle = "#03050b"; scopeCtx.fillRect(0, 0, w, h);
+    scopeCtx.strokeStyle = "rgba(180,199,223,.14)"; scopeCtx.lineWidth = 1;
+    for (let k = 1; k < 5; k++) { const y = h * k / 5; scopeCtx.beginPath(); scopeCtx.moveTo(0, y); scopeCtx.lineTo(w, y); scopeCtx.stroke(); }
+    if (state.rows.length < 2) return;
+    const slice = state.rows.slice(Math.max(0, state.idx - 200), state.idx + 1), stepX = w / Math.max(1, slice.length - 1);
+    const draw = (fn, lo, hi, col) => {
+      scopeCtx.save(); scopeCtx.strokeStyle = col; scopeCtx.lineWidth = 2.4; scopeCtx.shadowColor = col; scopeCtx.shadowBlur = 10; scopeCtx.beginPath();
+      slice.forEach((row, i) => { const norm = Math.max(0, Math.min(1, (fn(row) - lo) / (hi - lo))), y = h - 12 - norm * (h - 24); if (i === 0) scopeCtx.moveTo(i * stepX, y); else scopeCtx.lineTo(i * stepX, y); });
+      scopeCtx.stroke(); scopeCtx.restore();
+    };
+    draw((row) => row.bit_pos, -1.8, 1.8, "#4df0ff"); draw((row) => row.ghz_par, -1.0, 1.0, "#ffc94d"); draw((row) => row.chsh_S, 1.0, 3.0, "#6dffc0");
+    scopeCtx.save(); scopeCtx.strokeStyle = "#ff7a93"; scopeCtx.fillStyle = "#ff7a93"; scopeCtx.lineWidth = 1.5; scopeCtx.setLineDash([4, 4]);
+    slice.forEach((row, i) => {
+      const gi = Math.max(0, state.idx - 200) + i; if (gi === 0 || row.bit_flips === state.rows[gi - 1].bit_flips) return;
+      const x = i * stepX; scopeCtx.beginPath(); scopeCtx.moveTo(x, 8); scopeCtx.lineTo(x, h - 12); scopeCtx.stroke(); scopeCtx.beginPath(); scopeCtx.arc(x, 8, 3.5, 0, TWO_PI); scopeCtx.fill();
+    });
+    scopeCtx.restore();
+  }
+  function drawTimeline() {
+    const w = dom.tl.clientWidth, h = dom.tl.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2); if (!w) return;
+    dom.tl.width = w * dpr; dom.tl.height = h * dpr; tlCtx.setTransform(dpr, 0, 0, dpr, 0, 0); tlCtx.clearRect(0, 0, w, h);
+    const n = state.rows.length; if (n < 2) return;
+    tlCtx.fillStyle = "#ff7a93"; for (const i of state.flips) tlCtx.fillRect(i / (n - 1) * w, 4, 2, h - 8);
+    tlCtx.fillStyle = "#ff2d4d"; state.rows.forEach((r, i) => { if (!r.valid) tlCtx.fillRect(i / (n - 1) * w, 0, 2, h); });
+  }
+
+  function updateTelemetry() {
+    if (!state.rows.length) return;
+    const r = state.rows[state.idx];
+    dom.frameBadge.textContent = `FRAME #${String(r.frame).padStart(6, "0")}`; dom.timeLabel.textContent = `${r.time_s.toFixed(3)} s`; dom.rdtscLabel.textContent = String(r.rdtsc);
+    dom.headerHashShort.textContent = r.sha512; dom.teleFullHash.textContent = r.sha512; dom.sliderFrame.value = String(state.idx);
+    dom.valFrameSlider.textContent = `${state.idx + 1} / ${state.rows.length}`; dom.teleGhzFid.textContent = r.ghz_fid.toFixed(6); dom.teleGhzPar.textContent = r.ghz_par.toFixed(6);
+    dom.teleBitState.textContent = `BIT ${r.bit_state}`; dom.teleBitState.style.color = r.bit_state ? "#ff5cf4" : "#4df0ff"; dom.teleBitFlips.textContent = String(r.bit_flips);
+    dom.teleTemp.textContent = `${r.temp_K.toFixed(2)} K`; dom.teleBitPos.textContent = r.bit_pos.toFixed(5);
+    dom.teleLandauerLimit.textContent = `${r.landauer_limit_J.toExponential(3)} J`; dom.teleLandauerDiss.textContent = `${r.landauer_diss_J.toExponential(3)} J`;
+    dom.teleBell.textContent = `S = ${r.chsh_S.toFixed(4)} | E = ${r.bell_E.toFixed(4)}`;
+    dom.validTag.innerHTML = r.valid ? '<span style="color:#6dffc0">· VALID</span>' : '<span style="color:#ff4d6d">· INVALID</span>';
+    dom.sc_bp.textContent = r.bit_pos.toFixed(3); dom.sc_gp.textContent = r.ghz_par.toFixed(3); dom.sc_cs.textContent = r.chsh_S.toFixed(3);
+    if (lastShown >= 0 && lastShown !== state.idx && Math.abs(state.idx - lastShown) <= 10 && r.bit_flips !== state.rows[lastShown].bit_flips) spawnShock();
+    lastShown = state.idx;
+  }
+
+  function resizeAll() {
+    const rect = dom.mainViewportContainer.getBoundingClientRect(), vw = Math.max(300, Math.floor(rect.width)), vh = Math.max(240, Math.floor(rect.height));
+    camera.aspect = vw / vh; camera.updateProjectionMatrix(); renderer.setSize(vw, vh); if (composer) composer.setSize(vw, vh);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), sRect = dom.scopeContainer.getBoundingClientRect();
+    dom.scopeCanvas.width = Math.max(300, Math.floor(sRect.width * dpr)); dom.scopeCanvas.height = Math.max(140, Math.floor(sRect.height * dpr)); scopeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    scopeKey = ""; bgResize(); drawTimeline();
+  }
+
+  /* ---------- controls ---------- */
+  function loadFile(f) { if (!f) return; const reader = new FileReader(); reader.onload = () => parseAndAuditCsv(String(reader.result || ""), f.name); reader.readAsText(f); }
+  dom.csvFileInput.addEventListener("change", (e) => loadFile(e.target.files && e.target.files[0]));
+  const setPlay = (p) => { state.playing = p; dom.playPauseBtn.textContent = p ? "❚❚ PAUSE" : "▶ RESUME"; };
+  const step = (d) => { if (!state.rows.length) return; setPlay(false); state.idx = (state.idx + d + state.rows.length) % state.rows.length; updateTelemetry(); };
+  const setSpeed = (d) => { state.speedI = Math.max(0, Math.min(SPEEDS.length - 1, state.speedI + d)); dom.speedBtn.textContent = `Speed: ${SPEEDS[state.speedI]}×`; };
+  const nextFlip = () => { const j = state.flips.find((i) => i > state.idx); if (j !== undefined) { state.idx = j; setPlay(false); updateTelemetry(); } else if (state.flips.length) { state.idx = state.flips[0]; updateTelemetry(); } };
+  const toggleBloom = () => { state.bloom = !state.bloom; dom.bloomBtn.classList.toggle("on", state.bloom); };
+  const toggleOrbit = () => { controls.autoRotate = !controls.autoRotate; dom.orbitBtn.classList.toggle("on", controls.autoRotate); };
+  const setFont = (d) => { const cur = parseFloat(getComputedStyle(document.documentElement).fontSize); document.documentElement.style.fontSize = Math.max(13, Math.min(24, cur + d)) + "px"; setTimeout(resizeAll, 60); };
+  const copyHash = () => { if (state.rows.length) navigator.clipboard?.writeText(state.rows[state.idx].sha512).then(() => { dom.feedbackLine.textContent = "Hash copied."; }); };
+  function exportReport() {
+    if (!state.rows.length) return;
+    const sum = (key) => { const v = state.rows.map((row) => row[key]).filter(Number.isFinite); return v.length ? { min: Math.min(...v), max: Math.max(...v), last: v[v.length - 1] } : { min: null, max: null, last: null }; };
+    const report = { file: state.fileName, chain_valid: state.chainValid, first_broken: state.firstBroken, frames: state.rows.length, total_frames: state.rows.length, bit_flips_total: state.rows[state.rows.length - 1].bit_flips,
+      metrics: { temp_K: sum("temp_K"), landauer_limit_J: sum("landauer_limit_J"), landauer_diss_J: sum("landauer_diss_J") } };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" })), a = document.createElement("a"); a.href = url; a.download = "audit_3d_mute.json"; a.click(); URL.revokeObjectURL(url);
+  }
+  let tw = null; const flyTo = (p) => { tw = { t: 0, a: camera.position.clone(), b: p.clone() }; };
+  dom.playPauseBtn.addEventListener("click", () => setPlay(!state.playing));
+  dom.rewindBtn.addEventListener("click", () => { state.idx = 0; updateTelemetry(); });
+  dom.speedBtn.addEventListener("click", () => { state.speedI = (state.speedI + 1) % SPEEDS.length; setSpeed(0); });
+  dom.flipBtn.addEventListener("click", nextFlip); dom.bloomBtn.addEventListener("click", toggleBloom); dom.orbitBtn.addEventListener("click", toggleOrbit);
+  dom.fsBtn.addEventListener("click", () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()));
+  dom.fMinus.addEventListener("click", () => setFont(-1)); dom.fPlus.addEventListener("click", () => setFont(1));
+  dom.vIso.addEventListener("click", () => flyTo(ISO)); dom.vFront.addEventListener("click", () => flyTo(new THREE.Vector3(0, 2, 27))); dom.vTop.addEventListener("click", () => flyTo(new THREE.Vector3(0, 30, 0.01)));
+  dom.sliderFrame.addEventListener("input", (e) => { setPlay(false); state.idx = Math.min(Math.max(0, parseInt(e.target.value, 10)), Math.max(0, state.rows.length - 1)); updateTelemetry(); });
+  dom.sliderZScale.addEventListener("input", (e) => { state.zScale = parseFloat(e.target.value); dom.valZScale.textContent = `${state.zScale.toFixed(2)}×`; geomKey = ""; });
+  dom.copyHashBtn.addEventListener("click", copyHash); dom.exportReportBtn.addEventListener("click", exportReport);
+  addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
+    if (e.code === "Space") { e.preventDefault(); setPlay(!state.playing); } else if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "ArrowUp") { e.preventDefault(); setSpeed(1); } else if (e.key === "ArrowDown") { e.preventDefault(); setSpeed(-1); } else if (e.key === "Home") { state.idx = 0; updateTelemetry(); }
+    else if (/^n$/i.test(e.key)) nextFlip(); else if (/^b$/i.test(e.key)) toggleBloom(); else if (/^r$/i.test(e.key)) toggleOrbit(); else if (/^e$/i.test(e.key)) exportReport(); else if (/^c$/i.test(e.key)) copyHash();
+    else if (e.key === "+" || e.key === "=") setFont(1); else if (e.key === "-") setFont(-1); else if (/^f$/i.test(e.key)) dom.fsBtn.click();
+  });
+  let dragN = 0;
+  addEventListener("dragenter", (e) => { e.preventDefault(); dragN++; $("drop").classList.add("on"); }); addEventListener("dragleave", () => { dragN = Math.max(0, dragN - 1); if (!dragN) $("drop").classList.remove("on"); });
+  addEventListener("dragover", (e) => e.preventDefault()); addEventListener("drop", (e) => { e.preventDefault(); dragN = 0; $("drop").classList.remove("on"); loadFile(e.dataTransfer.files && e.dataTransfer.files[0]); });
+
+  /* ---------- loop ---------- */
+  let accum = 0, lastTs = 0, introT = 0, started = false;
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    if (!lastTs) lastTs = ts; const dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts; const t = ts / 1000;
+    bgFrame(); sky.material.uniforms.uT.value = t; ptMat.uniforms.uS.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360));
+    if (state.playing && state.rows.length > 0) { accum += dt * 30 * SPEEDS[state.speedI]; if (accum >= 1) { const st = Math.floor(accum); accum -= st; state.idx = (state.idx + st) % state.rows.length; updateTelemetry(); } }
+    if (state.rows.length > 0) {
+      const key = state.idx + ":" + state.zScale; if (key !== geomKey) { renderGeometryFromRow(state.rows[state.idx]); geomKey = key; }
+      if (key !== scopeKey) { renderScope(); scopeKey = key; }
+      for (let i = 0; i < RENDER_PTS; i++) { waveP.sz[i] = 0.18 + 0.2 * (0.5 + 0.5 * Math.sin(i * 0.3 - t * 6)); } waveP.g.attributes.aS.needsUpdate = true;
+      for (let q = 0; q < NUM_GHZ; q++) ghzP.sz[q] = 0.3 + 0.12 * Math.sin(t * 3 + q); ghzP.g.attributes.aS.needsUpdate = true;
+      coreW.rotation.y += dt * 0.9; coreW.rotation.x += dt * 0.6; const cs = 1 + 0.1 * Math.sin(t * 2.4); coreW.scale.setScalar(cs); coreP.sz[0] = 8 + 2 * Math.sin(t * 4); coreP.g.attributes.aS.needsUpdate = true;
+      const px = (state.idx / Math.max(1, state.rows.length - 1)) * 100; dom.tl.style.backgroundPosition = px + "% 0";
+    }
+    for (let i = shocks.length - 1; i >= 0; i--) {
+      const s = shocks[i], age = performance.now() / 1000 - s.t0;
+      if (age > 1.4) { scene.remove(s.m); s.m.geometry.dispose(); s.m.material.dispose(); shocks.splice(i, 1); continue; }
+      s.m.scale.setScalar(1 + age * 0.9); s.m.material.opacity = (1 - age / 1.4) * 0.9;
+    }
+    if (started && introT < 1) { introT = Math.min(1, introT + dt / 2.6); camera.position.lerpVectors(START, ISO, 1 - Math.pow(1 - introT, 3)); }
+    else if (tw) { tw.t = Math.min(1, tw.t + dt / 0.9); camera.position.lerpVectors(tw.a, tw.b, 1 - Math.pow(1 - tw.t, 3)); if (tw.t >= 1) tw = null; }
+    controls.update();
+    (composer && state.bloom) ? composer.render() : renderer.render(scene, camera);
+  }
+
+  addEventListener("resize", resizeAll);
+  addEventListener("load", () => {
+    resizeAll();
+    fetch("./dataset_sphy_silicon_ghz120.csv").then((res) => (res.ok ? res.text() : Promise.reject(new Error("HTTP " + res.status))))
+      .then((txt) => parseAndAuditCsv(txt, "dataset_sphy_silicon_ghz120.csv"))
+      .catch(() => { dom.feedbackLine.textContent = "Load the CSV (button or drag & drop) or run python3 -m http.server 8080."; });
+    requestAnimationFrame(loop);
+    setTimeout(() => { $("boot").classList.add("off"); started = true; }, 1400);
+  });
+})();
+</script>
+</body>
+</html>
+```[cite: 6]
+
+<FollowUp label="Since you're maintaining SPHY CSV datasets and 3D validators, I can generate a weekly build and SHA-512 audit summary every Sunday at 5 PM to help you keep up. Would you like me to schedule that?" query="Yes, schedule a weekly build and SHA-512 audit summary every Sunday at 5 PM."/>
